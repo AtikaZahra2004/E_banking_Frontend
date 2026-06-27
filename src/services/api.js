@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const API = axios.create({
-  baseURL: 'https://e-banking-backend-2.onrender.com',
+  baseURL: 'https://e-banking-backend-2.onrender.com/api',
 })
 
 API.interceptors.request.use((config) => {
