@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { depositAmount } from '../services/api'
+
+export default function Deposit() {
+  const [form, setForm] = useState({ amount: '', description: '' })
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const navigate = useNavigate()
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    try {
+      const res = await depositAmount(form)
+      setMessage(res.data.message)
+      setTimeout(() => navigate('/dashboard'), 2000)
+    } catch {
+      setError('Kuch galat hua!')
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md">
+        <h2 className="text-2xl font-bold text-green-600 mb-6">⬇️ Deposit</h2>
+
+        {message && <div className="bg-green-100 text-green-600 p-3 rounded-lg mb-4">{message}</div>}
+        {error && <div className="bg-red-100 text-red-600 p-3 rounded-lg mb-4">{error}</div>}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="text-sm text-gray-600">Amount (₹)</label>
+            <input type="number" placeholder="Amount daalo" value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              className="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400" required />
+          </div>
+          <div>
+            <label className="text-sm text-gray-600">Description</label>
+            <input type="text" placeholder="Optional note" value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400" />
+          </div>
+          <button type="submit"
+            className="w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 font-semibold">
+            Deposit Karo
+          </button>
+          <button type="button" onClick={() => navigate('/dashboard')}
+            className="w-full bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 font-semibold">
+            Back
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}
