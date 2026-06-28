@@ -6,16 +6,21 @@ export default function Withdraw() {
   const [form, setForm] = useState({ amount: '', description: '' })
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setLoading(true)
+    setError('')
     try {
       const res = await withdrawAmount(form)
       setMessage(res.data.message)
       setTimeout(() => navigate('/dashboard'), 2000)
     } catch (err) {
-      setError(err.response?.data?.error || 'Kuch galat hua!')
+      setError(err.response?.data?.error || 'Something went wrong!')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -30,9 +35,10 @@ export default function Withdraw() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-sm text-gray-600">Amount (₹)</label>
-            <input type="number" placeholder="Amount daalo" value={form.amount}
+            <input type="number" placeholder="Enter amount" value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
-              className="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400" required />
+              className="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400"
+              required />
           </div>
           <div>
             <label className="text-sm text-gray-600">Description</label>
@@ -40,9 +46,17 @@ export default function Withdraw() {
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400" />
           </div>
-          <button type="submit"
-            className="w-full bg-red-500 text-white py-3 rounded-lg hover:bg-red-600 font-semibold">
-            Withdraw Karo
+          <button type="submit" disabled={loading}
+            className="w-full bg-red-500 text-white py-3 rounded-lg hover:bg-red-600 font-semibold flex items-center justify-center gap-2 disabled:opacity-70">
+            {loading ? (
+              <>
+                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                </svg>
+                Processing...
+              </>
+            ) : 'Confirm Withdraw'}
           </button>
           <button type="button" onClick={() => navigate('/dashboard')}
             className="w-full bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 font-semibold">
